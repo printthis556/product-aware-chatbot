@@ -9,6 +9,9 @@
 }
 .modal[aria-hidden="false"] {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: overlayFade 220ms ease;
 }
 .modal-overlay {
   position: absolute;
@@ -24,6 +27,8 @@
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(16, 24, 40, 0.25);
   overflow: hidden;
+  transform-origin: center top;
+  animation: modalFadeIn 260ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 .modal-close {
   position: absolute;
@@ -71,6 +76,90 @@
 :root {
   --brand-red: #ff003b;
   --brand-gold: #e3a535;
+}
+
+/* micro-animation keyframes */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes overlayFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* hero / editorial styles */
+.hero {
+  margin-top: 22px;
+  padding: 36px 20px;
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    rgba(227, 165, 53, 0.06),
+    rgba(255, 255, 255, 0)
+  );
+  overflow: hidden;
+}
+.hero-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.hero-left {
+  flex: 1 1 60%;
+}
+.hero-logo {
+  width: 160px;
+  display: block;
+  margin-bottom: 12px;
+}
+.hero-headline {
+  font-size: 28px;
+  margin: 0 0 8px 0;
+  color: #111;
+  line-height: 1.08;
+}
+.hero-sub {
+  color: #444;
+  font-size: 15px;
+  max-width: 58%;
+}
+.hero-right {
+  flex: 1 1 40%;
+  display: flex;
+  justify-content: center;
+}
+.hero-image {
+  width: 320px;
+  max-width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 18px 50px rgba(16, 24, 40, 0.06);
+}
+
+@media (max-width: 800px) {
+  .hero-inner {
+    flex-direction: column-reverse;
+  }
+  .hero-sub {
+    max-width: 100%;
+  }
+  .hero-headline {
+    font-size: 20px;
+  }
+  .hero-logo {
+    width: 140px;
+  }
 }
 
 .btn {
@@ -153,7 +242,7 @@ body {
   text-align: center;
   padding-top: 50px;
   padding-bottom: 10px;
-  border-bottom: 4px solid rgba(227,165,53,0.06);
+  border-bottom: 4px solid rgba(227, 165, 53, 0.06);
 }
 
 .logo {
@@ -179,7 +268,7 @@ body {
   width: 100%;
   padding: 14px;
   font-size: 16px;
-  border: 2px solid rgba(227,165,53,0.18);
+  border: 2px solid rgba(227, 165, 53, 0.18);
   border-radius: 8px;
   cursor: pointer;
   background-color: white;
@@ -194,11 +283,11 @@ body {
 /* chat section */
 .chatbox {
   margin: 40px 0;
-  border: 1px solid rgba(0,0,0,0.06);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 12px;
   padding: 26px;
   background: #fff;
-  box-shadow: 0 12px 40px rgba(16,24,40,0.05);
+  box-shadow: 0 12px 40px rgba(16, 24, 40, 0.05);
 }
 
 .chatbox h2 {
@@ -215,7 +304,7 @@ body {
   background: linear-gradient(180deg, #fff, #fbfbfb);
   margin-bottom: 20px;
   border-radius: 8px;
-  border: 1px solid rgba(0,0,0,0.03);
+  border: 1px solid rgba(0, 0, 0, 0.03);
 }
 
 /* chat messages */
@@ -238,7 +327,7 @@ body {
 .message.bot {
   margin-right: auto;
   background: #fff;
-  border: 1px solid rgba(0,0,0,0.04);
+  border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
 /* placeholder message */
@@ -283,8 +372,8 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 140ms ease, filter 140ms ease;
-  box-shadow: 0 8px 20px rgba(255,0,59,0.12);
+  transition: transform 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+  box-shadow: 0 8px 20px rgba(255, 0, 59, 0.12);
 }
 
 .chat-form button:hover {
@@ -342,12 +431,13 @@ body {
 
 .product-card {
   flex: 0 1 calc(33.333% - 14px);
-  border: 1px solid rgba(0,0,0,0.06);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   padding: 15px;
   border-radius: 4px;
   display: flex;
   gap: 15px;
   min-height: 160px;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 .product-card img {
@@ -414,7 +504,8 @@ body {
   border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
-  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 160ms ease, background-color 160ms ease;
+  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    box-shadow 160ms ease, background-color 160ms ease;
 }
 .desc-btn:hover,
 .desc-btn:focus {
@@ -439,8 +530,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(180deg,#fff,#fbfbfb);
-  border: 1px solid rgba(227,165,53,0.08);
+  background: linear-gradient(180deg, #fff, #fbfbfb);
+  border: 1px solid rgba(227, 165, 53, 0.08);
   padding: 8px 10px;
   border-radius: 999px;
   font-size: 13px;
@@ -465,7 +556,7 @@ body {
 .selected-products {
   margin: 40px 0;
   padding: 20px;
-  border: 1px solid rgba(227,165,53,0.14);
+  border: 1px solid rgba(227, 165, 53, 0.14);
   border-radius: 8px;
 }
 
@@ -535,7 +626,7 @@ body {
   font-size: 18px;
   font-weight: 500;
   color: #fff;
-  background: linear-gradient(90deg,var(--brand-red), #e60033);
+  background: linear-gradient(90deg, var(--brand-red), #e60033);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -543,8 +634,14 @@ body {
 }
 
 .generate-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(255,0,59,0.12);
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 22px 44px rgba(255, 0, 59, 0.14);
+}
+
+/* product card hover lift */
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(16, 24, 40, 0.06);
 }
 
 .generate-btn i {

@@ -15,6 +15,96 @@ function appendMessage(text, who = "bot") {
   chatWindow.scrollTop = chatWindow.scrollHeight;
   return div;
 }
+
+// Cloudflare Worker base URL (deployed worker).
+// Use this inside async functions (e.g. `await fetch(`${workerUrl}chat`, { method: 'POST', body: JSON.stringify({ messages }) })`).
+const workerUrl = "https://old-paper-c5c9.mhess0308.workers.dev/";
+
+// DO NOT perform top-level await/fetch here. Instead use the helper functions below
+// to call the worker from inside async handlers.
+
+async function callWorkerChat(messages) {
+  try {
+    const res = await fetch(`${workerUrl}chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`Cloudflare Worker error: ${res.status} ${txt}`);
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error("Error communicating with Cloudflare Worker:", err);
+    throw err;
+  }
+}
+
+/* callOpenAIChat will prefer the worker proxy then fallback to a direct call if needed */
+async function callOpenAIChat(messages) {
+  if (!Array.isArray(messages) || messages.length === 0) {
+    throw new Error("Messages must be a non-empty array");
+  }
+
+  // try worker first
+  if (workerUrl) {
+    try {
+      const workerData = await callWorkerChat(messages);
+      const content =
+        workerData?.choices?.[0]?.message?.content ||
+        workerData?.choices?.[0]?.text;
+      if (content) return content.trim();
+      console.warn(
+        "Worker returned no assistant content; falling back to direct OpenAI call."
+      );
+    } catch (err) {
+      console.warn(
+        "Worker proxy failed, falling back to direct OpenAI call:",
+        err
+      );
+    }
+  }
+
+  // fallback direct call (requires OpenAI_API_Key in secrets.js for local dev)
+  if (
+    typeof OpenAI_API_Key === "undefined" ||
+    OpenAI_API_Key === "REPLACE_WITH_YOUR_OPENAI_KEY"
+  ) {
+    const helpText = `OpenAI API key not configured. To test locally, open the file \`secrets.js\` and replace the placeholder string with your OpenAI API key (do NOT commit this file). For production, use the Cloudflare Worker proxy so the key stays secret.`;
+    appendMessage(helpText, "bot");
+    throw new Error("OpenAI API key missing");
+  }
+
+  const payload = {
+    model: "gpt-4o",
+    messages,
+    max_tokens: 700,
+    temperature: 0.6,
+  };
+
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${OpenAI_API_Key}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`OpenAI API error: ${res.status} ${txt}`);
+  }
+
+  const data = await res.json();
+  const content =
+    data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text;
+  return content && content.trim();
+}
+
 // modal elements (added in index.html)
 const productModal = document.getElementById("productModal");
 const modalImage = document.getElementById("modalImage");
@@ -266,16 +356,63 @@ function saveSelectedProductsToStorage() {
   }
 }
 
-/* Generic chat caller that checks API key and sends messages to OpenAI */
+/* Call the deployed Cloudflare Worker chat proxy.
+   Expects the worker to expose POST /chat and to proxy to OpenAI using a server-side secret.
+   Returns the parsed JSON response from the worker. Throws on network or HTTP errors. */
+async function callWorkerChat(messages) {
+  try {
+    const res = await fetch(`${workerUrl}chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }),
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`Cloudflare Worker error: ${res.status} ${txt}`);
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error("Error communicating with Cloudflare Worker:", err);
+    throw err;
+  }
+}
+
+/* Generic chat caller that prefers the Cloudflare Worker proxy and falls back to a
+   direct client-side OpenAI call if the worker fails or is unreachable. */
 async function callOpenAIChat(messages) {
   if (!Array.isArray(messages) || messages.length === 0) {
     throw new Error("Messages must be a non-empty array");
   }
+
+  // First, try the Cloudflare Worker proxy if a workerUrl is configured.
+  if (typeof workerUrl === "string" && workerUrl.length > 0) {
+    try {
+      const workerData = await callWorkerChat(messages);
+      const content =
+        workerData?.choices?.[0]?.message?.content ||
+        workerData?.choices?.[0]?.text;
+      if (content) return content.trim();
+      // if worker returned something unexpected, fall through to client-side call
+      console.warn(
+        "Worker returned no assistant content, falling back to direct OpenAI call."
+      );
+    } catch (err) {
+      // worker failed; log and fall back to direct OpenAI call
+      console.warn(
+        "Worker proxy failed, falling back to direct OpenAI call:",
+        err
+      );
+    }
+  }
+
+  // Fallback: direct OpenAI call (requires local secrets.js providing OpenAI_API_Key)
   if (
     typeof OpenAI_API_Key === "undefined" ||
     OpenAI_API_Key === "REPLACE_WITH_YOUR_OPENAI_KEY"
   ) {
-    const helpText = `OpenAI API key not configured. To test locally, open the file \`secrets.js\` and replace the placeholder string with your OpenAI API key (do NOT commit this file). For production, run a server-side proxy to keep the key secret.`;
+    const helpText = `OpenAI API key not configured. To test locally, open the file \`secrets.js\` and replace the placeholder string with your OpenAI API key (do NOT commit this file). For production, use the Cloudflare Worker proxy so the key stays secret.`;
     appendMessage(helpText, "bot");
     throw new Error("OpenAI API key missing");
   }
