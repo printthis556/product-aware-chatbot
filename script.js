@@ -1,5 +1,6 @@
 /* Get references to DOM elements */
 const categoryFilter = document.getElementById("categoryFilter");
+const productSearchInput = document.getElementById("productSearchInput");
 const productsContainer = document.getElementById("productsContainer");
 const selectedProductsList = document.getElementById("selectedProductsList");
 const chatForm = document.getElementById("chatForm");
@@ -28,6 +29,11 @@ let lastFocusedElement = null;
 let currentlyDisplayedProducts = [];
 // map to track selected products: key -> product object
 let selectedProducts = new Map();
+
+// track current filters
+let currentCategory = "";
+let currentSearchTerm = "";
+let allProducts = [];
 
 // conversation context holder: we keep the last generated routine text here so follow-ups can reference it
 const conversationContext = {
@@ -307,10 +313,10 @@ async function callOpenAIChat(messages) {
   return content && content.trim();
 }
 
-/* Show initial placeholder until user selects a category */
+/* Show initial placeholder until user selects a category or searches */
 productsContainer.innerHTML = `
   <div class="placeholder-message">
-    Select a category to view products
+    Select a category or search for products
   </div>
 `;
 
@@ -319,6 +325,66 @@ async function loadProducts() {
   const response = await fetch("products.json");
   const data = await response.json();
   return data.products;
+}
+
+/* Filter products based on category and search term */
+function filterProducts(products, category, searchTerm) {
+  let filtered = products;
+  
+  // filter by category if one is selected
+  if (category) {
+    filtered = filtered.filter((product) => product.category === category);
+  }
+  
+  // filter by search term if one is provided
+  if (searchTerm && searchTerm.trim()) {
+    const term = searchTerm.toLowerCase().trim();
+    filtered = filtered.filter((product) => {
+      // search in name, brand, category, and description
+      const name = (product.name || "").toLowerCase();
+      const brand = (product.brand || "").toLowerCase();
+      const category = (product.category || "").toLowerCase();
+      const description = (product.description || "").toLowerCase();
+      
+      return name.includes(term) || 
+             brand.includes(term) || 
+             category.includes(term) || 
+             description.includes(term);
+    });
+  }
+  
+  return filtered;
+}
+
+/* Apply current filters and display products */
+async function applyFiltersAndDisplay() {
+  if (!allProducts || allProducts.length === 0) {
+    allProducts = await loadProducts();
+  }
+  
+  const filtered = filterProducts(allProducts, currentCategory, currentSearchTerm);
+  
+  // show message if no filters applied
+  if (!currentCategory && !currentSearchTerm) {
+    productsContainer.innerHTML = `
+      <div class="placeholder-message">
+        Select a category or search for products
+      </div>
+    `;
+    return;
+  }
+  
+  // show message if no results
+  if (filtered.length === 0) {
+    productsContainer.innerHTML = `
+      <div class="placeholder-message">
+        No products found matching your criteria
+      </div>
+    `;
+    return;
+  }
+  
+  displayProducts(filtered);
 }
 
 /* Create HTML for displaying product cards */
@@ -359,16 +425,14 @@ function displayProducts(products) {
 
 /* Filter and display products when category changes */
 categoryFilter.addEventListener("change", async (e) => {
-  const products = await loadProducts();
-  const selectedCategory = e.target.value;
+  currentCategory = e.target.value;
+  await applyFiltersAndDisplay();
+});
 
-  /* filter() creates a new array containing only products 
-     where the category matches what the user selected */
-  const filteredProducts = products.filter(
-    (product) => product.category === selectedCategory
-  );
-
-  displayProducts(filteredProducts);
+/* Filter and display products as user types in search */
+productSearchInput.addEventListener("input", async (e) => {
+  currentSearchTerm = e.target.value;
+  await applyFiltersAndDisplay();
 });
 
 /* Clicking a product card toggles selection */
