@@ -258,14 +258,15 @@ body {
   letter-spacing: 0.4px;
 }
 
-/* category filter */
+/* category filter and product search */
 .search-section {
   margin: 30px 0;
   display: flex;
+  gap: 12px;
 }
 
 .search-section select {
-  width: 100%;
+  flex: 1;
   padding: 14px;
   font-size: 16px;
   border: 2px solid rgba(227, 165, 53, 0.18);
@@ -277,7 +278,27 @@ body {
 
 .search-section select:focus {
   outline: none;
-  border-color: #666;
+  border-color: var(--brand-gold);
+}
+
+.search-section input[type="text"] {
+  flex: 1;
+  padding: 14px;
+  font-size: 16px;
+  border: 2px solid rgba(227,165,53,0.18);
+  border-radius: 8px;
+  background-color: white;
+  font-weight: 500;
+}
+
+.search-section input[type="text"]:focus {
+  outline: none;
+  border-color: var(--brand-gold);
+}
+
+.search-section input[type="text"]::placeholder {
+  color: #999;
+  font-weight: 400;
 }
 
 /* chat section */
