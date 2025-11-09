@@ -689,6 +689,22 @@ function escapeHtml(str) {
   );
 }
 
+/* Utility: linkifyHtml
+   Safely escape input and convert http(s) URLs to clickable anchors.
+   Provided as a global helper because some code paths or third-party snippets
+   may expect a `linkifyHtml` function to exist. This avoids runtime
+   ReferenceErrors and centralizes linkifying behavior.
+*/
+function linkifyHtml(text) {
+  if (text == null) return "";
+  const escaped = escapeHtml(String(text));
+  // convert http(s) URLs into safe anchors
+  return escaped.replace(/(https?:\/\/[\w@\-./?=%&#:+,;~()\[\]]+)/g, (m) => {
+    const href = m;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer">${m}</a>`;
+  });
+}
+
 /* helpers to safely encode/decode keys for use in data-* attributes */
 function encodeKey(key) {
   try {
