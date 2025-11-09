@@ -1,3 +1,133 @@
+/* modal styles */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  align-items: center;
+  justify-content: center;
+}
+.modal[aria-hidden="false"] {
+  display: flex;
+}
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+.modal-content {
+  position: relative;
+  z-index: 1201;
+  max-width: 720px;
+  width: 92%;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(16, 24, 40, 0.25);
+  overflow: hidden;
+}
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-body {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.modal-body img {
+  max-width: 320px;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.modal-body h3 {
+  margin: 0;
+  color: #111;
+}
+.modal-body p {
+  color: #444;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* confirmation modal specific styles */
+.confirm-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* Brand colors */
+:root {
+  --brand-red: #ff003b;
+  --brand-gold: #e3a535;
+}
+
+.btn {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--brand-gold);
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+.btn:focus {
+  outline: 2px solid rgba(227, 165, 53, 0.18);
+  outline-offset: 2px;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+.btn-danger {
+  background: var(--brand-red);
+  color: #fff;
+  border: none;
+  box-shadow: 0 8px 30px rgba(255, 0, 59, 0.14);
+}
+.btn-danger:hover {
+  background: #e60033;
+}
+
+/* make the clear conversation button match the brand */
+.clear-convo-btn {
+  background: transparent;
+  color: var(--brand-red);
+  border: 1px solid rgba(255, 0, 59, 0.12);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.clear-convo-btn:hover {
+  background: rgba(255, 0, 59, 0.04);
+  transform: translateY(-2px);
+}
+
+/* make modal content visually tied to brand with a subtle gold accent */
+.modal-content {
+  border-top: 4px solid var(--brand-gold);
+}
+
+@media (max-width: 560px) {
+  .modal-body {
+    padding: 18px;
+  }
+  .modal-body img {
+    max-width: 260px;
+  }
+}
 /* —— basic reset —— */
 * {
   box-sizing: border-box;
@@ -23,6 +153,7 @@ body {
   text-align: center;
   padding-top: 50px;
   padding-bottom: 10px;
+  border-bottom: 4px solid rgba(227,165,53,0.06);
 }
 
 .logo {
@@ -34,6 +165,8 @@ body {
   font-size: 22px;
   font-weight: 500;
   margin-bottom: 10px;
+  color: #111;
+  letter-spacing: 0.4px;
 }
 
 /* category filter */
@@ -44,9 +177,9 @@ body {
 
 .search-section select {
   width: 100%;
-  padding: 16px;
-  font-size: 18px;
-  border: 2px solid #000;
+  padding: 14px;
+  font-size: 16px;
+  border: 2px solid rgba(227,165,53,0.18);
   border-radius: 8px;
   cursor: pointer;
   background-color: white;
@@ -61,9 +194,11 @@ body {
 /* chat section */
 .chatbox {
   margin: 40px 0;
-  border: 2px solid #000;
-  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 12px;
   padding: 26px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(16,24,40,0.05);
 }
 
 .chatbox h2 {
@@ -74,11 +209,36 @@ body {
 .chat-window {
   padding: 20px;
   font-size: 18px;
-  line-height: 1.5;
-  height: 250px;
+  line-height: 1.6;
+  height: 260px;
   overflow-y: auto;
-  background: #fafafa;
+  background: linear-gradient(180deg, #fff, #fbfbfb);
   margin-bottom: 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.03);
+}
+
+/* chat messages */
+.message {
+  max-width: 84%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.message.user {
+  margin-left: auto;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 0, 59, 0.08),
+    rgba(255, 0, 59, 0.03)
+  );
+  border: 1px solid rgba(255, 0, 59, 0.06);
+}
+.message.bot {
+  margin-right: auto;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.04);
 }
 
 /* placeholder message */
@@ -108,12 +268,12 @@ body {
 
 .chat-form input:focus {
   outline: none;
-  border-bottom-color: #000;
+  border-bottom-color: var(--brand-gold);
 }
 
 .chat-form button {
   font-size: 18px;
-  background: #000;
+  background: var(--brand-red);
   color: #fff;
   border: none;
   padding: 12px;
@@ -123,11 +283,13 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.3s;
+  transition: transform 140ms ease, filter 140ms ease;
+  box-shadow: 0 8px 20px rgba(255,0,59,0.12);
 }
 
 .chat-form button:hover {
-  background: #666666;
+  transform: translateY(-2px);
+  filter: brightness(0.98);
 }
 
 .chat-form button:focus {
@@ -180,7 +342,7 @@ body {
 
 .product-card {
   flex: 0 1 calc(33.333% - 14px);
-  border: 1px solid #ccc;
+  border: 1px solid rgba(0,0,0,0.06);
   padding: 15px;
   border-radius: 4px;
   display: flex;
@@ -206,6 +368,8 @@ body {
 .product-card h3 {
   font-size: 16px;
   margin-bottom: 8px;
+  color: #111;
+  font-weight: 600;
 }
 
 .product-card p {
@@ -213,11 +377,95 @@ body {
   color: #666;
 }
 
+/* product description (accessible) */
+.product-desc {
+  margin-top: 10px;
+}
+.product-desc summary {
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  color: #222;
+}
+.product-desc summary::-webkit-details-marker {
+  display: none;
+}
+.product-desc p {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #555;
+  line-height: 1.35;
+}
+
+/* make the summary keyboard-friendly focus style */
+.product-desc summary:focus {
+  outline: 3px solid rgba(255, 0, 59, 0.12);
+  outline-offset: 4px;
+}
+
+/* About button: subtle pop on hover */
+.desc-btn {
+  margin-top: 10px;
+  display: inline-block;
+  background: transparent;
+  color: var(--brand-red);
+  border: 1px solid rgba(255, 0, 59, 0.12);
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 160ms ease, background-color 160ms ease;
+}
+.desc-btn:hover,
+.desc-btn:focus {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 12px 30px rgba(255, 0, 59, 0.08);
+  background-color: rgba(255, 0, 59, 0.03);
+  outline: none;
+}
+.desc-btn:active {
+  transform: translateY(-2px) scale(0.995);
+}
+
+/* selected state for product cards */
+.product-card.selected {
+  border-color: #ff003b;
+  box-shadow: 0 6px 18px rgba(255, 0, 59, 0.08);
+  transform: translateY(-2px);
+}
+
+/* selected products list (pills) */
+#selectedProductsList .product-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg,#fff,#fbfbfb);
+  border: 1px solid rgba(227,165,53,0.08);
+  padding: 8px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+#selectedProductsList .product-pill {
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+#selectedProductsList .product-pill:hover {
+  background: #fafafa;
+  transform: translateY(-2px);
+}
+#selectedProductsList .product-pill .remove-btn {
+  background: transparent;
+  border: none;
+  color: var(--brand-red);
+  cursor: pointer;
+  font-weight: 700;
+}
+
 /* selected products */
 .selected-products {
   margin: 40px 0;
   padding: 20px;
-  border: 2px solid #000;
+  border: 1px solid rgba(227,165,53,0.14);
   border-radius: 8px;
 }
 
@@ -232,6 +480,54 @@ body {
   gap: 10px;
 }
 
+/* pill thumbnail + meta */
+#selectedProductsList .product-pill {
+  padding: 8px 10px;
+  align-items: center;
+}
+#selectedProductsList .product-pill .pill-thumb {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+#selectedProductsList .product-pill .pill-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-right: 6px;
+}
+#selectedProductsList .product-pill .pill-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+#selectedProductsList .product-pill .pill-brand {
+  font-size: 12px;
+  color: #666;
+}
+
+/* count badge in the header */
+.selected-products h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.selected-products .count-badge {
+  background: var(--brand-red);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* disabled generate button */
+#generateRoutine:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .generate-btn {
   width: 100%;
   margin-top: 20px;
@@ -239,15 +535,16 @@ body {
   font-size: 18px;
   font-weight: 500;
   color: #fff;
-  background: #000;
+  background: linear-gradient(90deg,var(--brand-red), #e60033);
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: background 0.3s;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 .generate-btn:hover {
-  background: #666;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(255,0,59,0.12);
 }
 
 .generate-btn i {

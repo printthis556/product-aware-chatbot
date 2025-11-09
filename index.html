@@ -86,6 +86,54 @@
     </div>
 
     <!-- secrets.js can be removed when using Cloudflare Workers for API requests -->
+    <!-- Product details modal -->
+    <div
+      id="productModal"
+      class="modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="modal-overlay" data-close="true"></div>
+      <div class="modal-content" role="document">
+        <button class="modal-close" aria-label="Close product details">
+          ×
+        </button>
+        <div class="modal-body">
+          <img id="modalImage" src="" alt="" />
+          <h3 id="modalTitle"></h3>
+          <p id="modalDescription"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clear Conversation confirmation modal (in-page, styled) -->
+    <div
+      id="clearConversationModal"
+      class="modal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="clearConvoTitle"
+    >
+      <div class="modal-overlay" data-close="true"></div>
+      <div class="modal-content" role="document">
+        <button class="modal-close" aria-label="Close confirmation">×</button>
+        <div class="modal-body">
+          <h3 id="clearConvoTitle">Clear conversation?</h3>
+          <p>
+            Are you sure you want to clear your conversation history? This will
+            remove all saved messages and cannot be undone.
+          </p>
+          <div class="confirm-actions">
+            <button id="confirmClearConvo" class="btn btn-danger">Clear</button>
+            <button id="cancelClearConvo" class="btn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="secrets.js"></script>
     <script src="script.js"></script>
   </body>
